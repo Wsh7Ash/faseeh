@@ -1,0 +1,78 @@
+# Byte-compiled / optimized / distributed Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# C extensions
+*.so
+
+# Distribution / packaging
+dist/
+build/
+*.egg-info/
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# PyTorch
+*.pt
+*.pth
+*.ckpt
+*.bin
+
+# Model checkpoints (large files)
+models/
+checkpoints/
+outputs/
+runs/
+
+# Data cache
+.cache/
+.hf/
+*.arrow
+
+# Tokenizer model files (generated)
+tokenizer.model
+tokenizer.vocab
+tokenizer.json
+
+# Environment variables
+.env
+.env.local
+.env.production
+
+# Logs
+*.log
+logs/
+wandb/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# DeepSpeed
+deepspeed_config.json
+zero_stage*.json
+
+# Hugging Face cache
+.huggingface/
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/

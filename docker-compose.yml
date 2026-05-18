@@ -1,0 +1,85 @@
+version: '3.8'
+
+services:
+  # Training service with GPU support
+  train:
+    build: .
+    runtime: nvidia
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+      - HF_TOKEN=${HF_TOKEN}
+      - WANDB_API_KEY=${WANDB_API_KEY}
+      - WANDB_PROJECT=faseeh
+      - WANDB_ENTITY=${WANDB_ENTITY}
+    volumes:
+      - ./data:/app/data
+      - ./outputs:/app/outputs
+      - ./models:/app/models
+      - ./logs:/app/logs
+      - ./configs:/app/configs
+    command: >
+      bash -c "
+      pip install -e .[training] &&
+      deepspeed --num_gpus=all src/faseeh/train/train.py \
+        --deepspeed configs/deepspeed_zero3.json \
+        --config configs/training_base.yaml
+      "
+
+  # Inference API service
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - HF_TOKEN=${HF_TOKEN}
+      - API_HOST=0.0.0.0
+      - API_PORT=8000
+    volumes:
+      - ./models:/app/models
+      - ./tokenizer:/app/tokenizer
+      - ./data:/app/data
+    command: >
+      bash -c "
+      pip install -e .[dev] &&
+      faseeh-chat serve --model ./models/faseeh-base-7b --port 8000
+      "
+
+  # Jupyter notebooks for research
+  notebooks:
+    build: .
+    ports:
+      - "8888:8888"
+    environment:
+      - HF_TOKEN=${HF_TOKEN}
+    volumes:
+      - ./notebooks:/app/notebooks
+      - ./src:/app/src
+      - ./data:/app/data
+      - ./models:/app/models
+    command: >
+      bash -c "
+      pip install -e .[dev] &&
+      jupyter lab --ip=0.0.0.0 --port=8888 --no-browser --allow-root
+      "
+
+  # Corpus processing service
+  corpus:
+    build: .
+    environment:
+      - HF_TOKEN=${HF_TOKEN}
+    volumes:
+      - ./data:/app/data
+    command: >
+      bash -c "
+      pip install -e .[dev] &&
+      faseeh-corpus collect --sources commoncrawl,oscar,wikipedia --output ./data/raw &&
+      faseeh-corpus deduplicate --input ./data/raw --output ./data/deduped &&
+      faseeh-corpus tag-dialects --input ./data/deduped --output ./data/corpus
+      "
+
+volumes:
+  data:
+  outputs:
+  models:
+  logs:
